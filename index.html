@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>For Hauraa ♥</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#000;color:#ffd6e6;font-family:Consolas,'Courier New',monospace;text-align:center;min-height:100vh;overflow-x:hidden;display:flex;flex-direction:column;justify-content:center}
+h1{font:700 clamp(26px,7vw,40px)/1.3 'Times New Roman',Times,serif;padding:8px 8px 0;text-shadow:0 0 14px #ff4f9a}
+p{font:italic 17px 'Times New Roman',Times,serif;letter-spacing:1px}
+#bq{display:block;width:min(100%,540px,70vh);margin:0 auto 12px;cursor:pointer}
+pre{max-width:520px;height:170px;overflow:hidden;margin:12px auto 24px;padding:0 12px;text-align:left;font-size:10px;line-height:1.5;color:#8d8590;white-space:pre}
+#intro{position:fixed;inset:0;z-index:9;background:#09030c;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;border:0;width:100%;color:#ffc3df;font:14px 'Times New Roman',Times,serif;letter-spacing:3px;cursor:pointer;transition:opacity .8s,visibility .8s}
+#intro i{width:170px;height:110px;background:#e94c9c;border-radius:8px;position:relative;box-shadow:0 0 35px #ff1685;animation:float 3s ease-in-out infinite;margin-bottom:20px}
+#intro i::before{content:"";position:absolute;left:0;top:0;border-left:85px solid transparent;border-right:85px solid transparent;border-top:65px solid #ffacd2}
+#intro i::after{content:"♥";position:absolute;top:40px;left:0;width:100%;color:#fff;font:normal 32px serif}
+#intro strong{font-size:26px;color:#ffacd2;letter-spacing:5px}
+@keyframes float{50%{transform:translateY(-10px)}}
+.bf{position:fixed;left:0;top:0;z-index:-1;pointer-events:none;filter:drop-shadow(0 0 8px #ff6fb0)}
+.bf svg{display:block;width:100%;overflow:visible}
+.w{transform-origin:30px 25px;animation:flap .25s ease-in-out infinite alternate}
+@keyframes flap{to{transform:scaleX(.2)}}
+#intro.open{opacity:0;visibility:hidden}
+</style></head><body>
+<button id="intro"><i></i><strong>FOR YOU ♥</strong><span>CLICK TO OPEN</span></button>
+<h1>A little gift for Hauraa</h1>
+<p>Every flower has a story ♥</p>
+<canvas id="bq"></canvas>
+<script>
+const TAU=Math.PI*2, W=540, H=640, STEP=6;
+let seed=11; const rnd=(a=1,b=0)=>b+(seed=seed*16807%2147483647)/2147483647*(a-b);
+const src=document.createElement('canvas'); src.width=W; src.height=H;
+const s=src.getContext('2d',{willReadFrequently:true});
+
+function poly(pts,color){s.fillStyle=color;s.beginPath();pts.forEach(([x,y],i)=>i?s.lineTo(x,y):s.moveTo(x,y));s.fill();}
+function petal(x,y,a,len,w,c1,c2,vein){
+  s.save();s.translate(x,y);s.rotate(a);
+  const g=s.createLinearGradient(0,0,0,-len);g.addColorStop(0,c1);g.addColorStop(.75,c2);g.addColorStop(1,'#fff');
+  s.fillStyle=g;s.shadowColor='#000c';s.shadowBlur=14;
+  s.beginPath();s.moveTo(0,0);
+  s.bezierCurveTo(-w*1.2,-len*.25,-w*.75,-len*.75,0,-len);s.bezierCurveTo(w*.75,-len*.75,w*1.2,-len*.25,0,0);
+  s.fill();s.shadowBlur=0;
+  s.strokeStyle='#fff6';s.lineWidth=3;s.stroke();
+  if(vein){s.strokeStyle=vein;s.lineWidth=7;s.lineCap='round';s.beginPath();s.moveTo(0,-len*.1);s.quadraticCurveTo(w*.12,-len*.5,0,-len*.82);s.stroke();}
+  s.restore();
+}
+function lily(x,y,r,turn){
+  const h=s.createRadialGradient(x,y,r*.6,x,y,r*1.05);h.addColorStop(0,'#08140af0');h.addColorStop(1,'#08140a00');s.fillStyle=h;s.beginPath();s.arc(x,y,r*1.05,0,TAU);s.fill();
+  for(const [off,size] of [[0,1],[TAU/6,.92]])
+    for(let i=0;i<3;i++)petal(x,y,turn+off+i*TAU/3,r*size,r*.36,'#8e1650','#f06aa6','#ffe9f2');
+  for(let i=0;i<44;i++){const a=rnd(TAU),d=rnd(r*.55,r*.18);s.fillStyle='#7a0f3e';s.beginPath();s.arc(x+Math.cos(a)*d,y+Math.sin(a)*d,3,0,TAU);s.fill();}
+  s.fillStyle='#c6e377';s.beginPath();s.arc(x,y,r*.13,0,TAU);s.fill();
+  for(let i=0;i<6;i++){
+    const a=turn-1.25+i*.5,ex=x+Math.sin(a)*r*.55,ey=y-Math.cos(a)*r*.55;
+    s.strokeStyle='#fff3b0';s.lineWidth=5;s.beginPath();s.moveTo(x,y);s.quadraticCurveTo(x,ey,ex,ey);s.stroke();
+    s.fillStyle='#d63a7a';s.beginPath();s.ellipse(ex,ey,7,4.5,a,0,TAU);s.fill();
+  }
+}
+// kertas belakang, ranting sakura, daun, lalu bunga
+poly([[70,150],[200,245],[270,170],[345,240],[475,160],[440,330],[300,470],[240,470],[105,320]],'#c9ad8c');
+[[-1.3,215],[-.75,245],[-.25,265],[.3,270],[.8,240],[1.35,210]].forEach(([a,l])=>petal(270,345,a,l,30,'#12331d','#6fbf73','#c5e8a8'));
+// lili lebat: dari belakang ke depan
+[[270,105,66,.1],[185,118,66,-.5],[355,118,66,.5],[115,170,64,-.8],[425,170,64,.8],
+ [230,165,74,.3],[320,162,74,-.3],[155,230,76,-.6],[385,228,76,.6],[270,222,80,.5],
+ [108,262,58,-1],[432,262,58,1],[210,290,82,-.3],[335,288,82,.35],[270,340,86,0]]
+.forEach(([x,y,r,t])=>lily(x,y,r,t));
+// bungkus depan
+poly([[100,250],[285,410],[255,490],[225,490]],'#f3e3c8');
+poly([[445,250],[255,410],[280,490],[320,490]],'#e4cba6');
+poly([[185,345],[270,420],[360,340],[305,490],[235,490]],'#fbefda');
+// pita
+poly([[255,490],[215,600],[240,585],[250,610],[275,500]],'#e98bb0');
+poly([[285,490],[325,600],[300,590],[288,612],[265,500]],'#d6709a');
+petal(270,488,-1.75,95,38,'#c95786','#ffb6d2');petal(270,488,1.75,95,38,'#c95786','#ffb6d2');
+s.fillStyle='#f7a1c4';s.fillRect(253,476,34,28);
+
+/* ubah gambar menjadi huruf */
+const data=s.getImageData(0,0,W,H).data, chars='HAURAA♥', glyphs={}, dots=[];
+function glyph(ch,color){
+  return glyphs[ch+color]||(glyphs[ch+color]=(()=>{const c=document.createElement('canvas');c.width=c.height=16;const g=c.getContext('2d');
+    g.font='900 15px Consolas,monospace';g.textAlign='center';g.textBaseline='middle';if(ch!=='♥'){g.fillStyle=color;g.globalAlpha=0;g.fillRect(0,0,16,16);g.globalAlpha=1;}g.fillStyle=color;g.fillText(ch,8,9);g.fillStyle='rgba(255,255,255,.22)';g.fillText(ch,8,9);return c;})());
+}
+let n=0;
+for(let y=3;y<H;y+=STEP+2)for(let x=3;x<W;x+=STEP+1){
+  const i=(y*W+x)*4; if(data[i+3]<120)continue;
+  const col='rgb('+[0,1,2].map(j=>Math.min(255,Math.round(data[i+j]*1.08/20)*20)).join()+')';
+  dots.push({x,y,g:glyph(chars[n++%chars.length],col),sx:x+rnd(60,-60),sy:H+rnd(120,20),d:(H-y)*8+rnd(350),p:rnd(TAU)});
+}
+const fall=Array.from({length:45},()=>({x:rnd(W),y:rnd(H),v:rnd(.7,.2),p:rnd(TAU),g:glyph('♥','rgb(255,150,196)')}));
+const words=[];
+
+const bq=document.getElementById('bq'), c=bq.getContext('2d'), dpr=Math.min(devicePixelRatio||1,2);
+bq.width=W*dpr;bq.height=H*dpr;
+let start=null;
+function frame(t){
+  c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,H);
+  if(start!==null){
+    const age=t-start;
+    const cut=H-Math.max(0,age-900)/8;   // warna bunga naik dari bawah
+    if(cut<H){const y=Math.max(0,cut);c.globalAlpha=.9;c.drawImage(src,0,y,W,H-y,0,y,W,H-y);c.globalAlpha=1;}
+    dots.forEach(q=>{
+      const e=1-Math.pow(1-Math.max(0,Math.min(1,(age-q.d)/1100)),3); if(!e)return;
+      const x=q.sx+(q.x-q.sx)*e+Math.sin(t/1100+q.y/90)*3*e, y=q.sy+(q.y-q.sy)*e+Math.sin(t/500+q.p)*.7;
+      c.drawImage(q.g,x-5,y-5,10.5,10.5);
+    });
+    if(age>5500)for(let i=0;i<16;i++){
+      const v=Math.sin(t/420+i*2.3);if(v<=0)continue;
+      const q=dots[(i*397)%dots.length],r=v*10;c.fillStyle='#fff';c.beginPath();c.moveTo(q.x,q.y-r);
+      [[r,0],[0,r],[-r,0],[0,-r]].forEach(([a,b])=>c.quadraticCurveTo(q.x,q.y,q.x+a,q.y+b));c.fill();
+    }
+    fall.forEach(q=>{q.y=(q.y+q.v)%H;c.globalAlpha=.6;c.drawImage(q.g,q.x+Math.sin(t/900+q.p)*25,q.y,11,11);});
+    c.font="28px 'Great Vibes',cursive";c.textAlign='center';c.fillStyle='#ffe3ee';c.shadowColor='#ff1685';c.shadowBlur=12;
+    words.forEach(([at,x,y,lines],i)=>{
+      const e=Math.max(0,Math.min(1,(age-at)/1200));c.globalAlpha=e;
+      lines.forEach((w,j)=>c.fillText(w,x,y+j*30+(1-e)*18+Math.sin(t/900+i)*3));
+    });
+    c.shadowBlur=0;c.globalAlpha=1;
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+const intro=document.getElementById('intro');
+intro.onclick=()=>{intro.classList.add('open');start=performance.now();};
+bq.onclick=()=>{start=performance.now();};
+
+/* kupu-kupu di latar */
+const wing='M30 24C20-4-6 2 3 19C7 28 18 27 29 27C10 27 7 46 18 47C27 47 29 36 30 30';
+const flies=Array.from({length:8},(_,i)=>{
+  const el=document.createElement('div');el.className='bf';el.style.width=22+(i*13)%30+'px';
+  const half=`<path d="${wing}" fill="${['#ff8fc4','#f7c3ff','#ff5fa2','#ffd1e6'][i%4]}" stroke="#7a2458" stroke-width="2"/><circle cx="10" cy="15" r="3" fill="#fff"/>`;
+  el.innerHTML=`<svg viewBox="0 0 60 50"><g class="w">${half}<g transform="matrix(-1 0 0 1 60 0)">${half}</g></g><path d="M30 17v24M30 18l-6-10M30 18l6-10" stroke="#ffd6e6" stroke-width="2.5" fill="none"/></svg>`;
+  document.body.appendChild(el);return el;
+});
+(function fly(t){
+  flies.forEach((el,i)=>{
+    const a=(t||0)/(5000+i*700)+i*1.9, side=i%2?.86:.1;
+    const x=innerWidth*(side+.1*Math.sin(a*2)+.06*Math.sin(a*5)), y=innerHeight*(.5+.45*Math.sin(a+i));
+    el.style.transform=`translate(${x}px,${y}px) rotate(${Math.cos(a*2)*30}deg)`;
+  });
+  requestAnimationFrame(fly);
+})();
+</script></body></html>
